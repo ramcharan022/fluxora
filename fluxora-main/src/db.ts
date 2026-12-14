@@ -1,6 +1,7 @@
 import './env.js';
 import pg, { type PoolClient, type QueryResult } from 'pg';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { schema } from './schema.js';
 
 if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is required. Set the Neon pooled PostgreSQL connection string in Render Environment.');
@@ -50,6 +51,7 @@ export const db = {
   },
   transaction<TArgs extends unknown[], R>(fn: (...args: TArgs) => Promise<R>) {
     return async (...args: TArgs): Promise<R> => {
+      if (transactionContext.getStore()) return fn(...args);
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -63,6 +65,20 @@ export const db = {
         client.release();
       }
     };
+  },
+  async initialize() {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock($1::bigint)', ['7421904468715323121']);
+      await client.query(schema);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
   },
   async ping() {
     await query('SELECT 1');

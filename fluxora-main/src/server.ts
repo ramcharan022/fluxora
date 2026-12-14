@@ -270,7 +270,6 @@ app.all(['/mcp/:token', '/mcp/v2/:token'], async (req, res) => {
 app.use((_q, res) => res.status(404).send(V.notFound()));
 
 async function start() {
-await db.ping();
 await seed();
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => {

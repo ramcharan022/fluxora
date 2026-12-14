@@ -11,7 +11,7 @@ Fluxora now stores users, invoices, reminders and MCP tokens in **Neon PostgreSQ
 
 Open the [Neon Console](https://console.neon.tech/) and copy the **pooled** PostgreSQL connection string for that exact project, branch and database. The host normally contains `-pooler`. Do not put the password or connection string in GitHub, screenshots or chat.
 
-The four Fluxora tables (`public.users`, `public.invoices`, `public.items`, `public.events`) were initialized separately. Keep the Neon `neon_auth` schema unchanged.
+Fluxora creates its `users`, `invoices`, `items` and `events` tables and indexes automatically before seed data or web requests run. Initialization is safe to repeat and leaves Neon’s `neon_auth` schema unchanged.
 
 ## Step 2: Configure Render Web Service
 
@@ -45,7 +45,7 @@ Visit `https://YOUR-RENDER-URL/healthz` and expect:
 {"ok":true}
 ```
 
-If the app exits, inspect Render logs. A missing or malformed `DATABASE_URL` or incorrect Neon connection parameters will stop startup. Never share a URL containing a database password.
+At startup, Fluxora uses the `DATABASE_URL` value configured for the Render service, takes a PostgreSQL advisory lock, and applies the idempotent schema before seeding. A missing or malformed `DATABASE_URL` or incorrect Neon connection parameters will stop startup. Never share a URL containing a database password.
 
 ## Step 4: Verify persistence
 
@@ -66,7 +66,7 @@ Neon Free has quotas. Protect data with appropriate backups, use one stable prod
 
 ## Development
 
-Set `DATABASE_URL`, `SESSION_SECRET` and `CRON_SECRET` in local `.env`. Install dependencies and run:
+Set `DATABASE_URL`, `SESSION_SECRET` and `CRON_SECRET` in local `.env`. Startup initializes the tables before the optional seed runs. Install dependencies and run:
 
 ```bash
 npm ci
