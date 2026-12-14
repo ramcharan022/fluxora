@@ -9,6 +9,8 @@ if (!process.env.DATABASE_URL) {
 
 pg.types.setTypeParser(20, (v: string) => Number(v)); // int8 IDs and aggregate counts
 pg.types.setTypeParser(1700, (v: string) => Number(v)); // decimal numbers in demo invoicing
+pg.types.setTypeParser(1082, (v: string) => v); // DATE values stay YYYY-MM-DD strings
+pg.types.setTypeParser(1114, (v: string) => v); // TIMESTAMP values stay strings for the view models
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,

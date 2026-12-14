@@ -1202,6 +1202,7 @@ export async function editorPage(u: L.User, inv: L.Invoice, base: string, err?: 
   const pub = `${base}/i/${inv.slug}`;
   return page(inv.number, `<div class="wrap">${flash(err, msg)}
 <div class="bar"><h1 style="margin-right:auto">${esc(inv.number)} ${badge(st)}</h1>
+<a class="btn sec" href="#invoice-editor">Edit Invoice</a>
 ${inv.status === 'draft' ? `<form method="post" action="/invoices/${inv.id}/publish"><button class="btn acc">Publish</button></form>` : `<a class="btn sec" href="${pub}" target="_blank">Open public page</a>`}
 <form method="post" action="/invoices/${inv.id}/duplicate"><button class="btn sec" type="submit">⧉ Duplicate as draft</button></form>
 ${inv.status !== 'paid' && inv.status !== 'draft' ? `<form method="post" action="/invoices/${inv.id}/paid"><button class="btn">Mark as paid</button></form>` : ''}</div>

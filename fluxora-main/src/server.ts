@@ -173,7 +173,9 @@ app.post('/invoices/:id/duplicate', auth, wrap(async (req, res) => {
   return back(res,'/invoices/'+copy.id,'msg','Draft duplicated. Review the due date and publish when ready.');
 }));
 app.get('/invoices/:id', auth, wrap(async (req, res) => {
-  const inv = await L.getInvoice(req.user!.id, Number(req.params.id));
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).send(V.notFound());
+  const inv = await L.getInvoice(req.user!.id, id);
   if (!inv) return res.status(404).send(V.notFound());
   res.send(await V.editorPage(req.user!, inv, base(req), req.query.err as string, req.query.msg as string));
 }));
