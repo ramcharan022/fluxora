@@ -23,7 +23,7 @@ const transactionContext = new AsyncLocalStorage<PoolClient>();
 const sqlForPg = (sql: string) => {
   let n = 0;
   return sql.replace(/\?/g, () => '$' + (++n))
-    .replace(/datetime\('now'\)/gi, "to_char(timezone('UTC',now()),'YYYY-MM-DD HH24:MI:SS')");
+    .replace(/datetime\('now'\)/gi, "timezone('UTC',now())");
 };
 async function query(sql: string, values: unknown[] = []): Promise<QueryResult> {
   const conn = transactionContext.getStore();
